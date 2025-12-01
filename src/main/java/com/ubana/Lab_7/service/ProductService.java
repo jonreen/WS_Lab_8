@@ -8,40 +8,69 @@ import java.util.*;
 @Service
 public class ProductService {
 
-    // In-memory product storage
-    private final Map<Long, Product> products = new HashMap<>();
+    private final Map<Long, Product> productMap = new HashMap<>();
+    private long idCounter = 1;
 
-    // Return all products
-    public List<Product> getAllProducts() {
-        return new ArrayList<>(products.values());
+    // --- Methods used by GraphQL controller (findAll/findById/save/update/deleteById) ---
+
+    // GET ALL (GraphQL)
+    public List<Product> findAll() {
+        return new ArrayList<>(productMap.values());
     }
 
-    // Find product by ID
-    public Product getProductById(Long id) {
-        return products.get(id);
+    // FIND BY ID (GraphQL)
+    public Optional<Product> findById(Long id) {
+        return Optional.ofNullable(productMap.get(id));
     }
 
-    // Add a new product
-    public Product addProduct(Product product) {
-        products.put(product.getId(), product);
+    // SAVE (GraphQL)
+    public Product save(Product product) {
+        product.setId(idCounter++);
+        productMap.put(product.getId(), product);
         return product;
     }
 
-    // Update an existing product
-    public Product updateProduct(Long id, Product updatedProduct) {
-        Product existing = products.get(id);
-
+    // UPDATE (GraphQL) - returns Optional
+    public Optional<Product> update(Long id, Product updatedData) {
+        Product existing = productMap.get(id);
         if (existing == null) {
-            return null;
+            return Optional.empty();
         }
-
-        existing.setName(updatedProduct.getName());
-        existing.setPrice(updatedProduct.getPrice());
-        return existing;
+        existing.setName(updatedData.getName());
+        existing.setPrice(updatedData.getPrice());
+        return Optional.of(existing);
     }
 
-    // Delete a product
+    // DELETE BY ID (GraphQL)
+    public Boolean deleteById(Long id) {
+        return productMap.remove(id) != null;
+    }
+
+    // --- Methods used by REST controller (getAllProducts/getProductById/addProduct/updateProduct/deleteProduct) ---
+    // These simply delegate to the GraphQL-style methods so both controllers work.
+
+    // GET ALL (REST)
+    public List<Product> getAllProducts() {
+        return findAll();
+    }
+
+    // GET BY ID (REST) — return null if not found to match controller's usage
+    public Product getProductById(Long id) {
+        return findById(id).orElse(null);
+    }
+
+    // ADD PRODUCT (REST)
+    public Product addProduct(Product product) {
+        return save(product);
+    }
+
+    // UPDATE PRODUCT (REST) — returns updated Product or null if not found
+    public Product updateProduct(Long id, Product product) {
+        return update(id, product).orElse(null);
+    }
+
+    // DELETE PRODUCT (REST)
     public boolean deleteProduct(Long id) {
-        return products.remove(id) != null;
+        return deleteById(id);
     }
 }

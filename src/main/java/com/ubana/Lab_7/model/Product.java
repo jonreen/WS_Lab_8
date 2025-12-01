@@ -6,18 +6,6 @@ public class Product {
     private String name;
     private Double price;
 
-    // Default constructor
-    public Product() {
-    }
-
-    // All-args constructor
-    public Product(Long id, String name, Double price) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-    }
-
-    // Getters and setters
     public Long getId() {
         return id;
     }
@@ -40,11 +28,5 @@ public class Product {
 
     public void setPrice(Double price) {
         this.price = price;
-    }
-
-    // Optional: readable display (does not affect logic)
-    @Override
-    public String toString() {
-        return "Product{id=" + id + ", name='" + name + "', price=" + price + "}";
     }
 }

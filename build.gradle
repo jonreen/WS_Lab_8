@@ -1,0 +1,34 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.0'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.ubana'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // REQUIRED: Spring Boot dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // THE FIX: This dependency is mandatory for using @QueryMapping, @MutationMapping, etc.
+    implementation 'org.springframework.boot:spring-boot-starter-graphql'
+
+    // You might also need this for testing purposes
+    testImplementation 'org.springframework.graphql:spring-graphql-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    // Add your other project dependencies here (like Lombok, database drivers, etc.)
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
